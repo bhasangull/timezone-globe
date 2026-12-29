@@ -1,0 +1,7 @@
+# World Clock
+
+Explore 30 cities on an interactive dotted globe built with Svelte 5 and Canvas. Hover or focus a city to preview its time. Click to keep the selection, or drag the globe and release to select the closest listed city. The search accepts English and Turkish names.
+
+Time differences use Ankara as the reference. The browser supplies time zone rules through Intl.DateTimeFormat. Sun and moon icons indicate the local hour, with daytime shown from 06:00 to 18:00. The land mask is sampled from the public domain Natural Earth 1:110m land dataset.
+
+Use Node 22.23 or later. Run `npm ci` and `npm run dev`. Add `?lang=tr` to the URL for Turkish. Run `npm test` to check time offsets and `npm run build` to generate a static site.
