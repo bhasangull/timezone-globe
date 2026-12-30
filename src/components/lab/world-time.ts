@@ -120,6 +120,71 @@ export const cities = [
 	city('Vladivostok', 'Asia/Vladivostok', 43.12, 131.89),
 	city('Ulaanbaatar', 'Asia/Ulaanbaatar', 47.92, 106.92, 'Ulan Batur'),
 	city('Suva', 'Pacific/Fiji', -18.14, 178.44, 'Suva'),
+	// Additional locations include rounded GeoNames coordinates (https://www.geonames.org/, CC BY 4.0).
+	city('Baker Island', 'Etc/GMT+12', 0.19, -176.48, 'Baker Adası'),
+	city('Howland Island', 'Etc/GMT+12', 0.81, -176.62, 'Howland Adası'),
+	city('Taiohae', 'Pacific/Marquesas', -8.91, -140.1),
+	city('Rikitea', 'Pacific/Gambier', -23.12, -134.97),
+	city('Adamstown', 'Pacific/Pitcairn', -25.07, -130.1),
+	city('Fernando de Noronha', 'America/Noronha', -3.85, -32.42),
+	city('Eucla', 'Australia/Eucla', -31.68, 128.88),
+	city('Lord Howe Island', 'Australia/Lord_Howe', -31.55, 159.08, 'Lord Howe Adası'),
+	city('Waitangi', 'Pacific/Chatham', -43.95, -176.56),
+	city('Kiritimati', 'Pacific/Kiritimati', 1.87, -157.43),
+	city('Honiara', 'Pacific/Guadalcanal', -9.43, 159.95),
+	city('Nasinu', 'Pacific/Fiji', -18.09, 178.49),
+	city('Delhi', 'Asia/Kolkata', 28.65, 77.23),
+	city('Chongqing', 'Asia/Shanghai', 29.56, 106.56),
+	city('Chengdu', 'Asia/Shanghai', 30.67, 104.07),
+	city('Kinshasa', 'Africa/Kinshasa', -4.33, 15.31),
+	city('Ho Chi Minh City', 'Asia/Ho_Chi_Minh', 10.82, 106.63),
+	city('Abidjan', 'Africa/Abidjan', 5.35, -4),
+	city('Kano', 'Africa/Lagos', 12, 8.52),
+	city('Peshawar', 'Asia/Karachi', 34.01, 71.58, 'Peşaver'),
+	city('Yangon', 'Asia/Yangon', 16.81, 96.16),
+	city('Kabul', 'Asia/Kabul', 34.53, 69.17, 'Kabil'),
+	city('Bamako', 'Africa/Bamako', 12.61, -7.98),
+	city('Chattogram', 'Asia/Dhaka', 22.34, 91.83),
+	city('Yokohama', 'Asia/Tokyo', 35.43, 139.65),
+	city('Caracas', 'America/Caracas', 10.49, -66.88),
+	city('Mashhad', 'Asia/Tehran', 36.3, 59.61, 'Meşhed'),
+	city('Manaus', 'America/Manaus', -3.1, -60.02),
+	city('Santo Domingo', 'America/Santo_Domingo', 18.47, -69.89),
+	city('Tijuana', 'America/Tijuana', 32.5, -117),
+	city('Isfahan', 'Asia/Tehran', 32.65, 51.67, 'İsfahan'),
+	city('Ciudad Juárez', 'America/Ciudad_Juarez', 31.72, -106.46),
+	city('San Diego', 'America/Los_Angeles', 32.72, -117.16),
+	city('Mandalay', 'Asia/Yangon', 21.97, 96.08),
+	city('Nay Pyi Taw', 'Asia/Yangon', 19.75, 96.13),
+	city('Gold Coast', 'Australia/Brisbane', -28, 153.43),
+	city('Khabarovsk', 'Asia/Vladivostok', 48.46, 135.1),
+	city('Herāt', 'Asia/Kabul', 34.35, 62.2, 'Herat'),
+	city('Mazār-e Sharīf', 'Asia/Kabul', 36.71, 67.11, 'Mezar-ı Şerif'),
+	city('Newcastle', 'Australia/Sydney', -32.93, 151.78),
+	city('Bharatpur', 'Asia/Kathmandu', 27.68, 84.44),
+	city('Petropavlovsk-Kamchatsky', 'Asia/Kamchatka', 53.06, 158.63),
+	city('Darwin', 'Australia/Darwin', -12.46, 130.84),
+	city('Praia', 'Atlantic/Cape_Verde', 14.93, -23.51),
+	city("St. John's", 'America/St_Johns', 47.56, -52.71),
+	city('Mindelo', 'Atlantic/Cape_Verde', 16.89, -24.98),
+	city('Palmerston', 'Australia/Darwin', -12.49, 130.98),
+	city('Fairbanks', 'America/Anchorage', 64.84, -147.72),
+	city('Conception Bay South', 'America/St_Johns', 47.5, -53),
+	city('Alice Springs', 'Australia/Darwin', -23.7, 133.88),
+	city('Mount Gambier', 'Australia/Adelaide', -37.83, 140.78),
+	city('Espargos', 'Atlantic/Cape_Verde', 16.76, -22.94),
+	city('Paradise', 'America/St_Johns', 47.53, -52.88),
+	city('Nuuk', 'America/Nuuk', 64.18, -51.72),
+	city('Pago Pago', 'Pacific/Pago_Pago', -14.28, -170.7),
+	city('Alofi', 'Pacific/Niue', -19.05, -169.92),
+	city('Grytviken', 'Atlantic/South_Georgia', -54.28, -36.51),
+	city('Puebla', 'America/Mexico_City', 19.05, -98.21),
+	city('Yuzhno-Sakhalinsk', 'Asia/Sakhalin', 46.95, 142.74),
+	city('Nouméa', 'Pacific/Noumea', -22.27, 166.45),
+	city('Magadan', 'Asia/Magadan', 59.56, 150.8),
+	city('Apia', 'Pacific/Apia', -13.83, -171.77),
+	city("Nuku'alofa", 'Pacific/Tongatapu', -21.14, -175.2),
+	city('Saint-Pierre', 'America/Miquelon', 46.78, -56.18),
 ];
 export function normalize(value: string) {
 	return value.toLowerCase().normalize('NFD').replaceAll(/\p{M}/gu, '').replaceAll('ı', 'i').trim();
@@ -142,10 +207,14 @@ export function localTime(city: City, now: number) {
 	const { year, month, day, hour, minute } = Object.fromEntries(
 		clock.formatToParts(now).map((p) => [p.type, p.value]),
 	);
+	const minutes = Date.UTC(+year, +month - 1, +day, +hour, +minute) / 60_000;
+	const offset = minutes - Math.floor(now / 60_000);
 	return {
+		minutes,
+		offset,
+		utc: 'UTC' + (offset === 0 ? '+0' : difference(offset)),
 		time: hour + ':' + minute,
 		night: +hour < 6 || +hour >= 18,
-		minutes: Date.UTC(+year, +month - 1, +day, +hour, +minute) / 60_000,
 	};
 }
 export function difference(minutes: number) {
@@ -155,6 +224,16 @@ export function difference(minutes: number) {
 		(minutes < 0 ? '−' : minutes > 0 ? '+' : '') +
 		hours +
 		(rest ? ':' + String(rest).padStart(2, '0') : '')
+	);
+}
+export function parseOffset(query: string) {
+	const match = /^(?:utc)?([+−-]?)(\d{1,2})(?::([0-5]\d))?$/.exec(
+		normalize(query).replaceAll(/\s/g, ''),
+	);
+	if (!match) return;
+	return (
+		(match[1] === '-' || match[1] === '−' ? -1 : 1) *
+		(Number(match[2]) * 60 + Number(match[3] ?? 0))
 	);
 }
 export function turn(angle: number) {

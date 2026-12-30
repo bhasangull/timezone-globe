@@ -2,7 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { globe } from './draw-globe';
-	import { cities, type City, difference, localTime, normalize, regionFor } from './world-time';
+	import { cities, type City, localTime, normalize, parseOffset, regionFor } from './world-time';
 	let { locale, autoplay = false }: { locale: 'tr' | 'en'; autoplay?: boolean } = $props();
 	const tr = $derived(locale === 'tr');
 	const name = (city: City) => (tr ? city.tr : city.name);
@@ -12,14 +12,21 @@
 	let selected = $state.raw(cities[0]);
 	let now = $state(0);
 	const query = $derived(normalize(search));
-	const filtered = $derived(
-		cities.filter(
-			(city) => normalize(city.name).includes(query) || normalize(city.tr).includes(query),
-		),
-	);
 	const minute = $derived(Math.floor(now / 60_000) * 60_000);
 	const times = $derived(new Map(cities.map((city) => [city, localTime(city, minute)])));
-	const home = $derived(times.get(cities[0])!);
+	const filtered = $derived.by(() => {
+		const offset = parseOffset(query);
+		const results = cities.filter((city) =>
+			offset === undefined
+				? normalize(city.name).includes(query) ||
+					normalize(city.tr).includes(query) ||
+					query === 'utc'
+				: times.get(city)!.offset === offset,
+		);
+		return minute
+			? results.toSorted((a, b) => times.get(a)!.offset - times.get(b)!.offset)
+			: results;
+	});
 	const current = $derived(times.get(selected)!);
 	const date = $derived(
 		new Intl.DateTimeFormat(tr ? 'tr-TR' : 'en-GB', {
@@ -82,11 +89,7 @@
 			>
 		</div>
 		{#if !autoplay}<div class="date">
-				{now ? date : '…'} · {selected === cities[0]
-					? tr
-						? 'Ankara saati'
-						: 'Ankara time'
-					: 'Ankara ' + difference(current.minutes - home.minutes) + (tr ? ' sa' : ' h')}
+				{now ? date : '…'} · {now ? current.utc : '…'}
 			</div>{/if}
 	</div>
 	{#if !autoplay}
@@ -105,7 +108,7 @@
 				<input
 					type="search"
 					aria-label={tr ? 'Şehir ara' : 'Search cities'}
-					placeholder={tr ? 'Şehir ara' : 'Search cities'}
+					placeholder={tr ? 'Şehir veya UTC farkı ara' : 'Search city or UTC offset'}
 					bind:value={search}
 					oninput={() => {
 						if (list) list.scrollTop = 0;
@@ -160,13 +163,7 @@
 								/>{/if}
 						</svg>
 						<span>{name(city)}</span>
-						<small
-							>{city === cities[0]
-								? 'UTC+3'
-								: now
-									? difference(time.minutes - home.minutes) + (tr ? ' sa' : ' h')
-									: ''}</small
-						>
+						<small>{now ? time.utc : ''}</small>
 						<b>{now ? time.time : '--:--'}</b>
 					</button>
 				{:else}
@@ -307,6 +304,10 @@
 		color: var(--marker);
 	}
 	button span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		font-weight: 550;
 		letter-spacing: -0.025em;
 	}
@@ -316,6 +317,7 @@
 		white-space: nowrap;
 	}
 	button b {
+		flex: none;
 		font-weight: 550;
 	}
 	p {

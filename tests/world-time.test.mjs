@@ -3,24 +3,39 @@ import test from 'node:test';
 import {
 	cameraFor,
 	cities,
-	difference,
 	hoverBand,
 	localTime,
 	normalize,
+	parseOffset,
 	regionFor,
 	turn,
 } from '../src/components/lab/world-time.ts';
-const at = (name, date) =>
-	localTime(
-		cities.find((c) => c.name === name),
-		Date.parse(date + 'T01:00:00Z'),
-	).minutes;
-const delta = (name, date = '2026-01-20') => difference(at(name, date) - at('Ankara', date));
-test('City offsets include summer time, fractional hours and the previous day', () => {
-	assert.equal(delta('New York'), '−8');
-	assert.equal(delta('New York', '2026-07-20'), '−7');
-	assert.equal(delta('Kathmandu'), '+2:45');
-	assert.equal(delta('Auckland'), '+10');
+test('UTC offsets cover the date line, fractional hours and daylight saving', () => {
+	const all = new Set();
+	for (const month of [0, 6]) {
+		const now = Date.UTC(2026, month, 15, 1, 0, 43);
+		const times = cities.map((c) => localTime(c, now));
+		for (const t of times) {
+			assert.equal(parseOffset(t.utc), t.offset);
+			all.add(t.offset);
+		}
+		for (let h = -12; h <= 14; h++)
+			assert.ok(
+				times.some((t) => t.offset === h * 60),
+				String(h),
+			);
+		const utc = (name) => times[cities.findIndex((c) => c.name === name)].utc;
+		assert.equal(utc('New York'), month ? 'UTC−4' : 'UTC−5');
+		assert.equal(utc('Kathmandu'), 'UTC+5:45');
+		assert.equal(utc('Baker Island'), 'UTC−12');
+		assert.equal(utc('Waitangi'), month ? 'UTC+12:45' : 'UTC+13:45');
+	}
+	for (const h of [-9.5, -3.5, -2.5, 3.5, 4.5, 5.5, 5.75, 6.5, 8.75, 9.5, 10.5, 12.75, 13.75])
+		assert.ok(all.has(h * 60), String(h));
+	assert.equal(parseOffset('-12'), -720);
+	assert.equal(parseOffset('UTC +05:45'), 345);
+	assert.equal(parseOffset('London'), undefined);
+	assert.equal(new Set(cities.map((c) => c.name)).size, cities.length);
 });
 test('Globe crosses the date line on the short arc and finds Turkish names', () => {
 	assert.equal(turn(358), -2);
