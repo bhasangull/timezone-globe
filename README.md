@@ -1,6 +1,6 @@
 # World Clock
 
-Explore 117 cities on an interactive dotted globe built with Svelte 5 and Canvas. Hover or focus a city to preview its time. Click to keep the selection, or drag the globe and release to select the closest listed city. The search accepts English and Turkish names.
+Explore 117 cities on an interactive dotted globe built with Svelte 5 and Canvas. Click a city to rotate the globe, or drag the globe and release to select the closest listed city. The search accepts English and Turkish names.
 
 Hover over the globe to preview up to three nearby cities with matching local times. Click a marker or label to select it. The longitude ribbon is a visual guide and does not trace administrative time zone boundaries.
 

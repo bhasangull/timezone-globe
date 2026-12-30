@@ -4,6 +4,7 @@ function city(name: string, zone: string, lat: number, lon: number, tr = name): 
 }
 export const cities = [
 	city('Ankara', 'Europe/Istanbul', 39.93, 32.86),
+	city('Istanbul', 'Europe/Istanbul', 41.01, 28.98, 'İstanbul'),
 	city('London', 'Europe/London', 51.51, -0.13, 'Londra'),
 	city('New York', 'America/New_York', 40.71, -74),
 	city('Tokyo', 'Asia/Tokyo', 35.68, 139.69),
@@ -19,7 +20,6 @@ export const cities = [
 	city('Toronto', 'America/Toronto', 43.65, -79.38),
 	city('Mexico City', 'America/Mexico_City', 19.43, -99.13, 'Meksiko'),
 	city('Seoul', 'Asia/Seoul', 37.57, 126.98, 'Seul'),
-	city('Istanbul', 'Europe/Istanbul', 41.01, 28.98, 'İstanbul'),
 	city('Los Angeles', 'America/Los_Angeles', 34.05, -118.24),
 	city('Chicago', 'America/Chicago', 41.88, -87.63),
 	city('Rome', 'Europe/Rome', 41.9, 12.5, 'Roma'),

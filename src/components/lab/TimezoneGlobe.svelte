@@ -10,11 +10,9 @@
 	let list = $state<HTMLDivElement>();
 	let search = $state('');
 	let selected = $state.raw(cities[0]);
-	let hover = $state.raw<City>();
 	let now = $state(0);
 	let mapHover = $state.raw<City>();
-	const active = $derived(mapHover ?? hover ?? selected);
-	const focused = $derived(hover ?? selected);
+	const active = $derived(mapHover ?? selected);
 	const query = $derived(normalize(search));
 	const filtered = $derived(
 		cities.filter(
@@ -35,7 +33,7 @@
 	);
 	let view = $state.raw<ReturnType<typeof globe>>();
 	$effect(() => {
-		view?.focus(focused);
+		view?.focus(selected);
 	});
 	$effect(() => {
 		const lang = locale;
@@ -48,7 +46,6 @@
 	function choose(city: City) {
 		mapHover = undefined;
 		selected = city;
-		hover = undefined;
 	}
 	async function fromGlobe(city: City) {
 		search = '';
@@ -70,7 +67,7 @@
 		const demo =
 			autoplay && !prefersReducedMotion.current
 				? setInterval(() => {
-						cycle = (cycle + 1) % 6;
+						cycle = (cycle + 1) % 7;
 						choose(cities[cycle]);
 					}, 2300)
 				: undefined;
@@ -122,7 +119,6 @@
 					bind:value={search}
 					oninput={() => {
 						if (list) list.scrollTop = 0;
-						hover = undefined;
 					}}
 					onkeydown={(e) => {
 						if (e.key === 'Enter' && filtered.length > 0) choose(filtered[0]);
@@ -140,18 +136,6 @@
 						type="button"
 						aria-pressed={selected === city}
 						class:active={active === city}
-						onpointerenter={(e) => {
-							if (e.pointerType === 'mouse') hover = city;
-						}}
-						onpointerleave={() => {
-							hover = undefined;
-						}}
-						onfocus={() => {
-							hover = city;
-						}}
-						onblur={() => {
-							hover = undefined;
-						}}
 						onclick={() => choose(city)}
 						onkeydown={(e) => {
 							if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -300,6 +284,11 @@
 	}
 	button:focus-visible {
 		outline-offset: -2px;
+	}
+	@media (hover: hover) {
+		button:hover {
+			background: color-mix(in srgb, var(--fg) 4%, transparent);
+		}
 	}
 	button.active {
 		background: color-mix(in srgb, var(--fg) 7%, transparent);
