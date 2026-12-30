@@ -13,6 +13,10 @@ for (let lon = 0; lon < 360; lon += 30)
 	grid.push(Array.from({ length: 91 }, (_, i) => point(i * 2 - 90, lon)));
 
 const defaultName = (city: City) => city.name;
+// A drag stays a drag even if the pointer returns to the starting point.
+function hasMoved(start: { x: number; y: number }, e: PointerEvent) {
+	return Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 5;
+}
 export function globe(
 	canvas: HTMLCanvasElement,
 	initial: ReturnType<typeof regionFor>,
@@ -42,7 +46,7 @@ export function globe(
 		lat = target.lat,
 		vx = 0,
 		vy = 0;
-	let drag: { id: number; x: number; y: number; lon: number } | undefined;
+	let drag: { id: number; x: number; y: number; lon: number; moved: boolean } | undefined;
 	let frame = 0,
 		last = 0;
 	function draw() {
@@ -164,7 +168,7 @@ export function globe(
 		if (drag || e.button !== 0) return;
 		canvas.setPointerCapture(e.pointerId);
 		canvas.classList.replace('cursor-grab', 'cursor-grabbing');
-		drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon };
+		drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon, moved: false };
 		cancelAnimationFrame(frame);
 		frame = 0;
 		vx = vy = 0;
@@ -172,40 +176,41 @@ export function globe(
 	function move(e: PointerEvent) {
 		if (!drag) {
 			if (e.pointerType !== 'mouse') return;
-			const band = locate(e, true)?.band;
+			const band = locate(e)?.band;
 			if (band !== hovered) {
 				hovered = band;
 				draw();
 			}
 			return;
 		}
-		if (drag.id !== e.pointerId || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+		if (drag.id !== e.pointerId) return;
+		drag.moved ||= hasMoved(drag, e);
+		if (!drag.moved) return;
 		leave();
 		lon = drag.lon - ((e.clientX - drag.x) * 150) / canvas.clientWidth;
 		draw();
 	}
-	function locate(e: PointerEvent, isTap: boolean) {
+	function locate(e: PointerEvent) {
 		const bounds = canvas.getBoundingClientRect();
 
-		const x = isTap ? (e.clientX - bounds.left - bounds.width / 2) / (bounds.width * 0.4625) : 0;
-		const y = isTap ? (bounds.top + bounds.height / 2 - e.clientY) / (bounds.height * 0.4625) : 0;
-		if (isTap) {
-			const px = x * 148,
-				py = -y * 148;
-			let distance = 7,
-				hit: City | undefined;
-			for (const h of hits) {
-				const d = Math.hypot(px - h.x, py - h.y);
-				if (d < distance) {
-					distance = d;
-					hit = h.city;
-				}
+		const x = (e.clientX - bounds.left - bounds.width / 2) / (bounds.width * 0.4625);
+		const y = (bounds.top + bounds.height / 2 - e.clientY) / (bounds.height * 0.4625);
+
+		const px = x * 148,
+			py = -y * 148;
+		let distance = 7,
+			hit: City | undefined;
+		for (const h of hits) {
+			const d = Math.hypot(px - h.x, py - h.y);
+			if (d < distance) {
+				distance = d;
+				hit = h.city;
 			}
-			if (hit) return { city: hit, band: undefined };
-			for (const h of hits)
-				if (px >= h.left && px <= h.right && py >= h.top && py <= h.bottom)
-					return { city: h.city, band: undefined };
 		}
+		if (hit) return { city: hit, band: undefined };
+		for (const h of hits)
+			if (px >= h.left && px <= h.right && py >= h.top && py <= h.bottom)
+				return { city: h.city, band: undefined };
 		if (x * x + y * y > 1) return;
 		const z = Math.sqrt(1 - x * x - y * y);
 		const north = y * Math.cos(lat * rad) + z * Math.sin(lat * rad);
@@ -229,13 +234,13 @@ export function globe(
 	}
 	function end(e: PointerEvent) {
 		if (!drag || drag.id !== e.pointerId) return;
-		const isTap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5;
-		const city = e.type === 'pointerup' ? locate(e, isTap)?.city : undefined;
+		const isTap = e.type === 'pointerup' && !drag.moved && !hasMoved(drag, e);
 		drag = undefined;
 		canvas.classList.replace('cursor-grabbing', 'cursor-grab');
 		leave();
-		if (city) select(city);
-		focus();
+		if (!isTap) return;
+		const hit = locate(e);
+		if (hit) select(hit.city);
 	}
 	if (!isPreview) {
 		canvas.addEventListener('pointerleave', leave);
@@ -260,6 +265,7 @@ export function globe(
 	scheme.addEventListener('change', draw);
 	return {
 		highlight,
+		focus,
 		destroy() {
 			resize.disconnect();
 			theme.disconnect();

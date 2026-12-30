@@ -36,7 +36,8 @@
 		view?.highlight(region, (city) => (lang === 'tr' ? city.tr : city.name));
 	});
 	function choose(city: City) {
-		selected = city;
+		if (selected === city) view?.focus();
+		else selected = city;
 	}
 	async function fromGlobe(city: City) {
 		search = '';
