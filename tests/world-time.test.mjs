@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+	cameraFor,
 	cities,
 	difference,
+	hoverBand,
 	localTime,
 	normalize,
 	regionFor,
@@ -43,5 +45,18 @@ test('City labels share the same live offset and stay inside the highlighted rib
 					['Calgary', 'Denver', 'Salt Lake City'],
 				);
 		}
+	}
+});
+
+test('Hover stays separate from the selected meridian and the globe stays near the equator', () => {
+	const times = new Map(cities.map((c) => [c, localTime(c, Date.UTC(2026, 6, 20))]));
+	for (const city of cities) {
+		const region = regionFor(city, times);
+		const view = cameraFor(region);
+		assert.ok(Math.abs(view.lat) <= 18);
+		assert.equal(hoverBand(region, view.lon), undefined);
+		assert.equal(hoverBand(region, view.lon - 340), view.lon + 15);
+		assert.deepEqual(cameraFor(region), view);
+		if (city.name === 'Sydney') assert.ok(view.lat < 0);
 	}
 });

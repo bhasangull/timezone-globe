@@ -11,8 +11,6 @@
 	let search = $state('');
 	let selected = $state.raw(cities[0]);
 	let now = $state(0);
-	let mapHover = $state.raw<City>();
-	const active = $derived(mapHover ?? selected);
 	const query = $derived(normalize(search));
 	const filtered = $derived(
 		cities.filter(
@@ -22,29 +20,22 @@
 	const minute = $derived(Math.floor(now / 60_000) * 60_000);
 	const times = $derived(new Map(cities.map((city) => [city, localTime(city, minute)])));
 	const home = $derived(times.get(cities[0])!);
-	const current = $derived(times.get(active)!);
+	const current = $derived(times.get(selected)!);
 	const date = $derived(
 		new Intl.DateTimeFormat(tr ? 'tr-TR' : 'en-GB', {
-			timeZone: active.zone,
+			timeZone: selected.zone,
 			weekday: 'short',
 			day: 'numeric',
 			month: 'short',
 		}).format(minute),
 	);
 	let view = $state.raw<ReturnType<typeof globe>>();
-	$effect(() => {
-		view?.focus(selected);
-	});
+	const region = $derived(regionFor(selected, times));
 	$effect(() => {
 		const lang = locale;
-		view?.highlight(
-			regionFor(active, times),
-			mapHover ? regionFor(selected, times) : undefined,
-			(city) => (lang === 'tr' ? city.tr : city.name),
-		);
+		view?.highlight(region, (city) => (lang === 'tr' ? city.tr : city.name));
 	});
 	function choose(city: City) {
-		mapHover = undefined;
 		selected = city;
 	}
 	async function fromGlobe(city: City) {
@@ -57,9 +48,7 @@
 	}
 	onMount(() => {
 		now = Date.now();
-		view = globe(canvas, selected, fromGlobe, autoplay, (city) => {
-			mapHover = city;
-		});
+		view = globe(canvas, region, fromGlobe, autoplay);
 		const clock = setInterval(() => {
 			now = Date.now();
 		}, 1000);
@@ -84,7 +73,7 @@
 		<canvas class="cursor-grab" width="640" height="640" bind:this={canvas} aria-hidden="true"
 		></canvas>
 		<div class="caption">
-			<strong>{name(active)}</strong>
+			<strong>{name(selected)}</strong>
 			<span
 				>{now ? current.time : '--:--'}{#if !autoplay}<small
 						>:{now ? String(new Date(now).getSeconds()).padStart(2, '0') : '--'}</small
@@ -92,7 +81,7 @@
 			>
 		</div>
 		{#if !autoplay}<div class="date">
-				{now ? date : '…'} · {active === cities[0]
+				{now ? date : '…'} · {selected === cities[0]
 					? tr
 						? 'Ankara saati'
 						: 'Ankara time'
@@ -135,7 +124,7 @@
 					<button
 						type="button"
 						aria-pressed={selected === city}
-						class:active={active === city}
+						class:active={selected === city}
 						onclick={() => choose(city)}
 						onkeydown={(e) => {
 							if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -186,9 +175,9 @@
 	.world {
 		--marker: #f4774b;
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: 1.13fr 1fr;
 		align-items: center;
-		gap: 4%;
+		gap: 3%;
 		margin: auto;
 		width: min(100%, 640px);
 		color: var(--fg);

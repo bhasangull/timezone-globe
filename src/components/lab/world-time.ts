@@ -200,3 +200,16 @@ export function regionFor(city: City, times: Map<City, { minutes: number }>) {
 		half: Math.max(7.5, (east - west) / 2 + 1),
 	};
 }
+
+// Keep the horizon close to the equator even when the selected cities are near a pole.
+export function cameraFor(region: ReturnType<typeof regionFor>) {
+	let latitude = 0;
+	for (const place of region.places) latitude += place.lat;
+	return { lon: region.center, lat: 18 * Math.tanh(latitude / (region.places.length * 32)) };
+}
+
+export function hoverBand(region: ReturnType<typeof regionFor>, longitude: number) {
+	const delta = turn(longitude - region.center);
+	if (Math.abs(delta) <= region.half) return;
+	return region.center + Math.round(delta / 15) * 15;
+}

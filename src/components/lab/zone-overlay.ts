@@ -14,7 +14,7 @@ export type Hit = {
 
 export function ribbon(
 	ctx: CanvasRenderingContext2D,
-	region: Zone,
+	region: Pick<Zone, 'center' | 'half'>,
 	point: Point,
 	project: Project,
 	accent: string,
@@ -56,10 +56,10 @@ export function ribbon(
 	}
 	ctx.fillStyle = accent;
 	ctx.strokeStyle = accent;
-	ctx.globalAlpha = isGhost ? 0.05 : 0.17;
+	ctx.globalAlpha = isGhost ? 0.052 : 0.135;
 	ctx.fill(path);
-	ctx.globalAlpha = isGhost ? 0.3 : 0.83;
-	ctx.lineWidth = isGhost ? 0.65 : 1;
+	ctx.globalAlpha = isGhost ? 0.32 : 0.72;
+	ctx.lineWidth = isGhost ? 0.85 : 1;
 	ctx.stroke(lines);
 }
 
