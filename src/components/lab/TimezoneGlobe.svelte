@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { prefersReducedMotion } from 'svelte/motion';
 	import { globe } from './draw-globe';
 	import { cities, type City, localTime, normalize, parseOffset, regionFor } from './world-time';
 	let { locale, autoplay = false }: { locale: 'tr' | 'en'; autoplay?: boolean } = $props();
@@ -56,22 +55,13 @@
 	}
 	onMount(() => {
 		now = Date.now();
-		view = globe(canvas, region, fromGlobe, autoplay);
+		view = globe(canvas, region, autoplay ? choose : fromGlobe, autoplay);
 		const clock = setInterval(() => {
 			now = Date.now();
 		}, 1000);
-		let cycle = 0;
-		const demo =
-			autoplay && !prefersReducedMotion.current
-				? setInterval(() => {
-						cycle = (cycle + 1) % 7;
-						choose(cities[cycle]);
-					}, 2300)
-				: undefined;
 		return () => {
 			view?.destroy();
 			clearInterval(clock);
-			clearInterval(demo);
 		};
 	});
 </script>
@@ -329,6 +319,7 @@
 		width: 76%;
 	}
 	.preview .caption {
+		opacity: var(--city-opacity, 1);
 		font-size: 5cqw;
 	}
 	@media (max-width: 610px) {

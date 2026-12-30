@@ -19,6 +19,7 @@ export function ribbon(
 	project: Project,
 	accent: string,
 	isGhost: boolean,
+	opacity = 1,
 ) {
 	// Clip thin latitude slices at the horizon so the far side never paints across the disk.
 	const { center, half } = region;
@@ -56,9 +57,9 @@ export function ribbon(
 	}
 	ctx.fillStyle = accent;
 	ctx.strokeStyle = accent;
-	ctx.globalAlpha = isGhost ? 0.052 : 0.135;
+	ctx.globalAlpha = isGhost ? 0.052 : 0.135 * opacity;
 	ctx.fill(path);
-	ctx.globalAlpha = isGhost ? 0.32 : 0.72;
+	ctx.globalAlpha = isGhost ? 0.32 : 0.72 * opacity;
 	ctx.lineWidth = isGhost ? 0.85 : 1;
 	ctx.stroke(lines);
 }
@@ -156,6 +157,7 @@ export function labels(
 	accent: string,
 	bg: string,
 	isPreview: boolean,
+	opacity = 1,
 ) {
 	const hits: Hit[] = [];
 	ctx.save();
@@ -190,7 +192,7 @@ export function labels(
 	}
 	for (const { x, y, z, label } of pins.toReversed()) {
 		const isPrimary = label === layout[0];
-		ctx.globalAlpha = Math.min(1, z * 8);
+		ctx.globalAlpha = Math.min(1, z * 8) * opacity;
 		ctx.fillStyle = accent;
 		ctx.strokeStyle = bg;
 		ctx.lineWidth = 1.5;

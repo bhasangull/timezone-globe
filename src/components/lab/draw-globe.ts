@@ -22,6 +22,11 @@ for (let lat = -60; lat <= 60; lat += 30)
 for (let lon = 0; lon < 360; lon += 30)
 	grid.push(Array.from({ length: 91 }, (_, i) => point(i * 2 - 90, lon)));
 
+const tour = cities.filter((city) =>
+	['Ankara', 'Dhaka', 'Tokyo', 'Honolulu', 'San Francisco', 'New York', 'London'].includes(
+		city.name,
+	),
+);
 const defaultName = (city: City) => city.name;
 // A drag stays a drag even if the pointer returns to the starting point.
 function hasMoved(start: { x: number; y: number }, e: PointerEvent) {
@@ -49,6 +54,7 @@ export function globe(
 		layout = undefined;
 		zone = next;
 		name = format;
+		if (isPreview && frame) return;
 		if (isChanged) {
 			hovered = undefined;
 			focus();
@@ -56,13 +62,40 @@ export function globe(
 	}
 	let target = cameraFor(initial),
 		lon = target.lon,
-		lat = target.lat,
+		lat = isPreview ? 10 : target.lat,
 		vx = 0,
 		vy = 0;
 	let drag: { id: number; x: number; y: number; lon: number; moved: boolean } | undefined;
 	let frame = 0,
 		last = 0;
 	let paint = 0;
+	let opacity = 1;
+	function spin(now: number) {
+		const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+		last = now;
+		lon = turn(lon + dt * 12);
+		// Fade the highlighted region on either side of the midpoint between cities.
+		const distance = (city: City) => Math.abs(turn(city.lon - lon));
+		let nearest = tour[0],
+			second = Infinity;
+		for (let i = 1; i < tour.length; i++) {
+			const city = tour[i];
+			const d = distance(city);
+			if (d < distance(nearest)) {
+				second = distance(nearest);
+				nearest = city;
+			} else second = Math.min(second, d);
+		}
+		const t = Math.min(1, (second - distance(nearest)) / 10);
+		const alpha = t * t * (3 - 2 * t);
+		if (alpha !== opacity) {
+			opacity = alpha;
+			canvas.parentElement?.style.setProperty('--city-opacity', String(alpha));
+		}
+		if (nearest !== zone.places[0]) select(nearest);
+		draw();
+		frame = requestAnimationFrame(spin);
+	}
 	function scheduleDraw() {
 		if (!paint && !frame)
 			paint = requestAnimationFrame(() => {
@@ -113,7 +146,7 @@ export function globe(
 		ctx.stroke();
 		if (hovered !== undefined)
 			ribbon(ctx, { center: hovered, half: 7.5 }, point, project, accent, true);
-		ribbon(ctx, zone, point, project, accent, false);
+		ribbon(ctx, zone, point, project, accent, false, opacity);
 		ctx.fillStyle = color;
 		const stripe = new Path2D();
 		const center = zone.center * rad;
@@ -127,7 +160,12 @@ export function globe(
 			const r = 0.46 + 0.88 * Math.sqrt(z);
 			const isInBand =
 				p[0] * axisX + p[2] * axisZ > limit * Math.sqrt(Math.max(0, 1 - p[1] * p[1]));
-			const group = isInBand ? stripe : groups[Math.min(9, Math.floor(z * 10))];
+			const base = groups[Math.min(9, Math.floor(z * 10))];
+			if (isInBand && isPreview) {
+				base.moveTo(x + r, y);
+				base.arc(x, y, r, 0, Math.PI * 2);
+			}
+			const group = isInBand ? stripe : base;
 			group.moveTo(x + r, y);
 			group.arc(x, y, r, 0, Math.PI * 2);
 		}
@@ -135,7 +173,7 @@ export function globe(
 			ctx.globalAlpha = 0.18 + i * 0.067;
 			ctx.fill(path);
 		}
-		ctx.globalAlpha = 1;
+		ctx.globalAlpha = opacity;
 		ctx.fillStyle = accent;
 		// eslint-disable-next-line unicorn/no-array-fill-with-reference-type -- Canvas path, not an array
 		ctx.fill(stripe);
@@ -144,7 +182,7 @@ export function globe(
 			palette = key;
 			layout = layoutLabels(ctx, zone, point, projection(target.lon, target.lat), name, bg, color);
 		}
-		hits = labels(ctx, layout, point, project, accent, bg, isPreview);
+		hits = labels(ctx, layout, point, project, accent, bg, isPreview, opacity);
 	}
 	function animate(now: number) {
 		frame = 0;
@@ -261,7 +299,10 @@ export function globe(
 		const hit = locate(e);
 		if (hit) select(hit.city);
 	}
-	if (!isPreview) {
+	if (isPreview && !reduced.matches) {
+		last = performance.now();
+		frame = requestAnimationFrame(spin);
+	} else if (!isPreview) {
 		canvas.addEventListener('pointerleave', leave);
 		canvas.addEventListener('pointerdown', start);
 		canvas.addEventListener('pointermove', move);
