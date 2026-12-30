@@ -120,7 +120,7 @@
 				/>
 			</label>
 			<div class="cities" bind:this={list} role="group" aria-label={tr ? 'Şehirler' : 'Cities'}>
-				{#each filtered as city (city.name)}
+				{#each filtered as city, index (city.name)}
 					{@const time = times.get(city)!}
 					<button
 						type="button"
@@ -128,12 +128,17 @@
 						class:active={selected === city}
 						onclick={() => choose(city)}
 						onkeydown={(e) => {
-							if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+							if (!list) return;
+							const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+							const step = new Map([
+								['ArrowDown', columns],
+								['ArrowUp', -columns],
+								['ArrowLeft', -1],
+								['ArrowRight', 1],
+							]).get(e.key);
+							if (step) {
 								e.preventDefault();
-								const row =
-									e.key === 'ArrowDown'
-										? e.currentTarget.nextElementSibling
-										: e.currentTarget.previousElementSibling;
+								const row = list.children[index + step];
 								if (row instanceof HTMLButtonElement) row.focus();
 							}
 						}}
@@ -176,14 +181,21 @@
 	.world {
 		--marker: #f4774b;
 		display: grid;
-		grid-template-columns: 1.13fr 1fr;
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
 		align-items: center;
-		gap: 3%;
+		gap: 20px;
 		margin: auto;
 		width: min(100%, 640px);
 		color: var(--fg);
 		font-variant-numeric: tabular-nums;
 		line-height: 1.35;
+	}
+	.world:not(.preview) .earth {
+		width: min(100%, clamp(400px, 52svh, 520px));
+	}
+	.picker {
+		width: 100%;
 	}
 	.earth,
 	.picker {
@@ -255,7 +267,11 @@
 	}
 	.cities {
 		position: relative;
-		height: 282px;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-content: start;
+		column-gap: 18px;
+		height: 188px;
 		overflow-y: auto;
 		scrollbar-width: thin;
 		scrollbar-color: color-mix(in srgb, var(--fg) 16%, transparent) transparent;
@@ -303,6 +319,7 @@
 		font-weight: 550;
 	}
 	p {
+		grid-column: 1/-1;
 		padding: 12px;
 	}
 	.preview {
@@ -313,18 +330,8 @@
 		font-size: 5cqw;
 	}
 	@media (max-width: 610px) {
-		.world:not(.preview) {
-			display: flex;
-			flex-direction: column;
-			gap: 16px;
-		}
-		.world:not(.preview) .earth {
-			width: min(78vw, 285px);
-		}
-		.picker {
-			width: min(100%, 360px);
-		}
 		.cities {
+			grid-template-columns: minmax(0, 1fr);
 			height: 188px;
 		}
 		input {

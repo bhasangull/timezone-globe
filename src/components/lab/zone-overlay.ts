@@ -63,18 +63,19 @@ export function ribbon(
 	ctx.stroke(lines);
 }
 
-export function labels(
+type Label = Hit & { bitmap: HTMLCanvasElement; ratio: number };
+// Choose the side and vertical offset once in the selected region's resting view.
+export function layoutLabels(
 	ctx: CanvasRenderingContext2D,
 	zone: Zone,
 	point: Point,
 	project: Project,
 	name: (city: City) => string,
-	accent: string,
+
 	bg: string,
 	ink: string,
-	isPreview: boolean,
 ) {
-	const hits: Hit[] = [];
+	const hits: Label[] = [];
 	const pins = zone.places
 		.map((city) => {
 			const [x, y, z] = project(point(city.lat, city.lon));
@@ -85,7 +86,7 @@ export function labels(
 	ctx.lineJoin = 'round';
 	ctx.lineCap = 'round';
 	ctx.textBaseline = 'middle';
-	const size = Math.min(15, Math.max(12, 3600 / ctx.canvas.clientWidth));
+	const size = Math.min(15, Math.max(9, 4200 / ctx.canvas.clientWidth));
 	for (const { city, x, y } of pins) {
 		const isPrimary = city === zone.places[0];
 		const text = name(city);
@@ -116,7 +117,24 @@ export function labels(
 				}
 			}
 		}
+		// Rasterize once so fractional camera movement cannot change glyph hinting.
+		const ratio = ctx.canvas.width / 320;
+		const bitmap = document.createElement('canvas');
+		bitmap.width = Math.ceil((width + 8) * ratio);
+		bitmap.height = Math.ceil((size + 10) * ratio);
+		const brush = bitmap.getContext('2d')!;
+		brush.scale(ratio, ratio);
+		brush.font = ctx.font;
+		brush.textBaseline = 'middle';
+		brush.strokeStyle = bg;
+		brush.lineJoin = 'round';
+		brush.lineWidth = 3.6;
+		brush.strokeText(text, 4, size / 2 + 5);
+		brush.fillStyle = ink;
+		brush.fillText(text, 4, size / 2 + 5);
 		hits.push({
+			bitmap,
+			ratio,
 			city,
 			x,
 			y,
@@ -125,31 +143,59 @@ export function labels(
 			top: mid - size / 2 - 2,
 			bottom: mid + size / 2 + 2,
 		});
-		if (isPreview) continue;
+	}
+	ctx.restore();
+	return hits;
+}
+
+export function labels(
+	ctx: CanvasRenderingContext2D,
+	layout: Label[],
+	point: Point,
+	project: Project,
+	accent: string,
+	bg: string,
+	isPreview: boolean,
+) {
+	const hits: Hit[] = [];
+	ctx.save();
+	const pins = layout
+		.map((label) => {
+			const [x, y, z] = project(point(label.city.lat, label.city.lon));
+			return { x, y, z, label };
+		})
+		.filter((p) => p.z > 0);
+	for (const { x, y, z, label } of pins) {
+		const { city, bitmap, ratio } = label;
+		const left = x + (label.left - label.x),
+			right = x + (label.right - label.x);
+		const top = y + (label.top - label.y),
+			bottom = y + (label.bottom - label.y);
+		const mid = (top + bottom) / 2;
+		const fade = Math.max(0, Math.min(1, (z - 0.06) / 0.32, (156 - Math.max(-left, right)) / 18));
+		const alpha = fade * fade * (3 - 2 * fade);
+		hits.push({ city, x, y, left, right: alpha > 0.35 ? right : -Infinity, top, bottom });
+		if (isPreview || alpha === 0) continue;
 		if (Math.abs(mid - y) > 6) {
 			const link = new Path2D();
 			link.moveTo(x, y);
-			link.lineTo(Math.max(left, Math.min(left + width, x)), mid);
+			link.lineTo(Math.max(left, Math.min(right, x)), mid);
 			ctx.strokeStyle = accent;
-			ctx.globalAlpha = 0.8;
-			ctx.lineWidth = 1;
+			ctx.globalAlpha = 0.8 * alpha;
+			ctx.lineWidth = 0.8;
 			ctx.stroke(link);
 		}
-		ctx.globalAlpha = 1;
-		ctx.strokeStyle = bg;
-		ctx.lineWidth = 4.5;
-		ctx.strokeText(text, left, mid);
-		ctx.fillStyle = ink;
-		ctx.fillText(text, left, mid);
+		ctx.globalAlpha = alpha;
+		ctx.drawImage(bitmap, left - 4, top - 3, bitmap.width / ratio, bitmap.height / ratio);
 	}
-	for (const { x, y, city } of pins.toReversed()) {
-		const isPrimary = city === zone.places[0];
-		ctx.globalAlpha = 1;
+	for (const { x, y, z, label } of pins.toReversed()) {
+		const isPrimary = label === layout[0];
+		ctx.globalAlpha = Math.min(1, z * 8);
 		ctx.fillStyle = accent;
 		ctx.strokeStyle = bg;
-		ctx.lineWidth = 1.8;
+		ctx.lineWidth = 1.5;
 		ctx.beginPath();
-		ctx.arc(x, y, isPrimary ? 4.8 : 3.6, 0, Math.PI * 2);
+		ctx.arc(x, y, isPrimary ? 4 : 3, 0, Math.PI * 2);
 		ctx.fill();
 		ctx.stroke();
 	}

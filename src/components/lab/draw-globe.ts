@@ -1,10 +1,20 @@
 import { land } from './earth-rows';
 import { cameraFor, cities, type City, hoverBand, type regionFor, turn } from './world-time';
-import { type Hit, labels, ribbon } from './zone-overlay';
+import { type Hit, labels, layoutLabels, ribbon } from './zone-overlay';
 const rad = Math.PI / 180;
 function point(lat: number, lon: number) {
 	const radius = Math.cos(lat * rad);
 	return [radius * Math.sin(lon * rad), Math.sin(lat * rad), radius * Math.cos(lon * rad)];
+}
+function projection(lon: number, lat: number) {
+	const c = Math.cos(lon * rad),
+		s = Math.sin(lon * rad),
+		a = Math.cos(lat * rad),
+		b = Math.sin(lat * rad);
+	return function project([x, y, z]: number[]) {
+		const depth = z * c + x * s;
+		return [(x * c - z * s) * 148, (depth * b - y * a) * 148, depth * a + y * b];
+	};
 }
 const grid: number[][][] = [];
 for (let lat = -60; lat <= 60; lat += 30)
@@ -28,12 +38,15 @@ export function globe(
 	let zone = initial;
 	let name = defaultName;
 	let hits: Hit[] = [];
+	let layout: ReturnType<typeof layoutLabels> | undefined;
+	let palette = '';
 	let hovered: number | undefined;
 	function highlight(next: ReturnType<typeof regionFor>, format: (city: City) => string) {
 		const isChanged =
 			next.places[0] !== zone.places[0] ||
 			next.center !== zone.center ||
 			next.places.length !== zone.places.length;
+		layout = undefined;
 		zone = next;
 		name = format;
 		if (isChanged) {
@@ -49,6 +62,14 @@ export function globe(
 	let drag: { id: number; x: number; y: number; lon: number; moved: boolean } | undefined;
 	let frame = 0,
 		last = 0;
+	let paint = 0;
+	function scheduleDraw() {
+		if (!paint && !frame)
+			paint = requestAnimationFrame(() => {
+				paint = 0;
+				draw();
+			});
+	}
 	function draw() {
 		const size = canvas.width;
 		const scale = size / 320;
@@ -60,14 +81,7 @@ export function globe(
 			bg = style.getPropertyValue('--bg').trim();
 		ctx.fillStyle = color;
 		ctx.strokeStyle = color;
-		const c = Math.cos(lon * rad),
-			s = Math.sin(lon * rad),
-			a = Math.cos(lat * rad),
-			b = Math.sin(lat * rad);
-		function project([x, y, z]: number[]) {
-			const depth = z * c + x * s;
-			return [(x * c - z * s) * 148, (depth * b - y * a) * 148, depth * a + y * b];
-		}
+		const project = projection(lon, lat);
 		function disk(x: number, y: number, r: number, alpha: number) {
 			ctx.globalAlpha = alpha;
 			ctx.beginPath();
@@ -125,7 +139,12 @@ export function globe(
 		ctx.fillStyle = accent;
 		// eslint-disable-next-line unicorn/no-array-fill-with-reference-type -- Canvas path, not an array
 		ctx.fill(stripe);
-		hits = labels(ctx, zone, point, project, name, accent, bg, color, isPreview);
+		const key = color + bg + size;
+		if (!layout || palette !== key) {
+			palette = key;
+			layout = layoutLabels(ctx, zone, point, projection(target.lon, target.lat), name, bg, color);
+		}
+		hits = labels(ctx, layout, point, project, accent, bg, isPreview);
 	}
 	function animate(now: number) {
 		frame = 0;
@@ -161,7 +180,7 @@ export function globe(
 	function leave() {
 		if (hovered !== undefined) {
 			hovered = undefined;
-			draw();
+			scheduleDraw();
 		}
 	}
 	function start(e: PointerEvent) {
@@ -179,7 +198,7 @@ export function globe(
 			const band = locate(e)?.band;
 			if (band !== hovered) {
 				hovered = band;
-				draw();
+				scheduleDraw();
 			}
 			return;
 		}
@@ -188,7 +207,7 @@ export function globe(
 		if (!drag.moved) return;
 		leave();
 		lon = drag.lon - ((e.clientX - drag.x) * 150) / canvas.clientWidth;
-		draw();
+		scheduleDraw();
 	}
 	function locate(e: PointerEvent) {
 		const bounds = canvas.getBoundingClientRect();
@@ -256,7 +275,7 @@ export function globe(
 		draw();
 	});
 	resize.observe(canvas);
-	const theme = new MutationObserver(() => requestAnimationFrame(draw));
+	const theme = new MutationObserver(scheduleDraw);
 	theme.observe(document.documentElement, {
 		attributes: true,
 		attributeFilter: ['class', 'data-theme', 'style'],
@@ -270,6 +289,7 @@ export function globe(
 			resize.disconnect();
 			theme.disconnect();
 			scheme.removeEventListener('change', draw);
+			cancelAnimationFrame(paint);
 			cancelAnimationFrame(frame);
 			canvas.removeEventListener('pointerleave', leave);
 			canvas.removeEventListener('pointerdown', start);
