@@ -5,6 +5,7 @@ import {
 	difference,
 	localTime,
 	normalize,
+	regionFor,
 	turn,
 } from '../src/components/lab/world-time.ts';
 const at = (name, date) =>
@@ -24,4 +25,23 @@ test('Globe crosses the date line on the short arc and finds Turkish names', () 
 	assert.equal(turn(-350), 10);
 	assert.equal(normalize('İstanbul'), 'istanbul');
 	assert.equal(normalize('São Paulo'), 'sao paulo');
+});
+
+test('City labels share the same live offset and stay inside the highlighted ribbon', () => {
+	for (const date of ['2025-01-20', '2025-07-20']) {
+		const times = new Map(cities.map((c) => [c, localTime(c, Date.parse(date + 'T12:00:00Z'))]));
+		for (const c of cities) {
+			const { places, center, half } = regionFor(c, times);
+			assert.equal(places[0], c);
+			for (const p of places) {
+				assert.equal(times.get(p).minutes, times.get(c).minutes);
+				assert.ok(Math.abs(turn(p.lon - center)) <= half);
+			}
+			if (c.name === 'Denver')
+				assert.deepEqual(
+					places.map((p) => p.name).toSorted((a, b) => a.localeCompare(b)),
+					['Calgary', 'Denver', 'Salt Lake City'],
+				);
+		}
+	}
 });

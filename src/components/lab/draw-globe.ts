@@ -1,5 +1,6 @@
 import { rows } from './earth-rows';
-import { cities, type City, turn } from './world-time';
+import { cities, type City, type regionFor, turn } from './world-time';
+import { type Hit, labels, ribbon } from './zone-overlay';
 const rad = Math.PI / 180;
 function point(lat: number, lon: number) {
 	const radius = Math.cos(lat * rad);
@@ -24,9 +25,25 @@ export function globe(
 	initial: City,
 	select: (city: City) => void,
 	isPreview: boolean,
+	previewCity: (city?: City) => void,
 ) {
 	const ctx = canvas.getContext('2d')!;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	let zone: ReturnType<typeof regionFor> | undefined,
+		previous: ReturnType<typeof regionFor> | undefined;
+	let name = (city: City) => city.name;
+	let hits: Hit[] = [];
+	let hovered: City | undefined;
+	function highlight(
+		next: ReturnType<typeof regionFor>,
+		pinned: ReturnType<typeof regionFor> | undefined,
+		format: (city: City) => string,
+	) {
+		zone = next;
+		previous = pinned;
+		name = format;
+		draw();
+	}
 	let target = initial,
 		lon = initial.lon,
 		lat = initial.lat,
@@ -40,7 +57,10 @@ export function globe(
 		const scale = size / 320;
 		ctx.setTransform(scale, 0, 0, scale, size / 2, size / 2);
 		ctx.clearRect(-160, -160, 320, 320);
-		const color = getComputedStyle(canvas).color;
+		const style = getComputedStyle(canvas);
+		const color = style.color,
+			accent = style.getPropertyValue('--marker').trim(),
+			bg = style.getPropertyValue('--bg').trim();
 		ctx.fillStyle = color;
 		ctx.strokeStyle = color;
 		const c = Math.cos(lon * rad),
@@ -75,12 +95,23 @@ export function globe(
 			}
 		}
 		ctx.stroke();
+		if (previous && zone && Math.abs(turn(previous.center - zone.center)) > 10)
+			ribbon(ctx, previous, point, project, accent, true);
+		if (zone) ribbon(ctx, zone, point, project, accent, false);
+		ctx.fillStyle = color;
+		const stripe = new Path2D();
+		const center = (zone?.center ?? 0) * rad;
+		const axisX = Math.sin(center),
+			axisZ = Math.cos(center),
+			limit = Math.cos((zone?.half ?? 0) * rad);
 		const groups = Array.from({ length: 10 }, () => new Path2D());
 		for (const p of land) {
 			const [x, y, z] = project(p);
 			if (z <= 0) continue;
 			const r = 0.54 + 1.08 * Math.sqrt(z);
-			const group = groups[Math.min(9, Math.floor(z * 10))];
+			const inBand =
+				zone && p[0] * axisX + p[2] * axisZ > limit * Math.sqrt(Math.max(0, 1 - p[1] * p[1]));
+			const group = inBand ? stripe : groups[Math.min(9, Math.floor(z * 10))];
 			group.moveTo(x + r, y);
 			group.arc(x, y, r, 0, Math.PI * 2);
 		}
@@ -88,16 +119,11 @@ export function globe(
 			ctx.globalAlpha = 0.16 + i * 0.079;
 			ctx.fill(path);
 		}
-		const [x, y, z] = project(point(target.lat, target.lon));
-		if (z > 0) {
-			ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--marker').trim();
-			disk(x, y, 14, 0.21);
-			ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--bg').trim();
-			disk(x, y, 7.4, 1);
-			ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--marker').trim();
-			disk(x, y, 5.4, 1);
-		}
 		ctx.globalAlpha = 1;
+		ctx.fillStyle = accent;
+		// eslint-disable-next-line unicorn/no-array-fill-with-reference-type -- Canvas path, not an array
+		ctx.fill(stripe);
+		hits = zone ? labels(ctx, zone, point, project, name, accent, bg, color, isPreview) : [];
 	}
 	function animate(now: number) {
 		frame = 0;
@@ -124,10 +150,22 @@ export function globe(
 		draw();
 	}
 	function focus(city: City) {
+		if (
+			target === city &&
+			!drag &&
+			Math.abs(turn(city.lon - lon)) + Math.abs(city.lat - lat) < 0.001
+		)
+			return;
 		target = city;
 		if (!frame && !drag) {
 			last = performance.now();
 			frame = requestAnimationFrame(animate);
+		}
+	}
+	function leave() {
+		if (hovered) {
+			hovered = undefined;
+			previewCity();
 		}
 	}
 	function start(e: PointerEvent) {
@@ -140,7 +178,17 @@ export function globe(
 		vx = vy = 0;
 	}
 	function move(e: PointerEvent) {
-		if (!drag || drag.id !== e.pointerId) return;
+		if (!drag) {
+			if (e.pointerType !== 'mouse') return;
+			const city = locate(e, true);
+			if (city !== hovered) {
+				hovered = city;
+				previewCity(city);
+			}
+			return;
+		}
+		if (drag.id !== e.pointerId || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+		leave();
 		lon = drag.lon - ((e.clientX - drag.x) * 150) / canvas.clientWidth;
 		lat = Math.min(
 			85,
@@ -148,18 +196,28 @@ export function globe(
 		);
 		draw();
 	}
-	function end(e: PointerEvent) {
-		if (!drag || drag.id !== e.pointerId) return;
+	function locate(e: PointerEvent, isTap: boolean) {
 		const bounds = canvas.getBoundingClientRect();
-		const isTap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5;
+
 		const x = isTap ? (e.clientX - bounds.left - bounds.width / 2) / (bounds.width * 0.4625) : 0;
 		const y = isTap ? (bounds.top + bounds.height / 2 - e.clientY) / (bounds.height * 0.4625) : 0;
-		drag = undefined;
-		canvas.classList.replace('cursor-grabbing', 'cursor-grab');
-		if (e.type !== 'pointerup' || x * x + y * y > 1) {
-			focus(target);
-			return;
+		if (isTap) {
+			const px = x * 148,
+				py = -y * 148;
+			let distance = 7,
+				hit: City | undefined;
+			for (const h of hits) {
+				const d = Math.hypot(px - h.x, py - h.y);
+				if (d < distance) {
+					distance = d;
+					hit = h.city;
+				}
+			}
+			if (hit) return hit;
+			for (const h of hits)
+				if (px >= h.left && px <= h.right && py >= h.top && py <= h.bottom) return h.city;
 		}
+		if (x * x + y * y > 1) return;
 		const z = Math.sqrt(1 - x * x - y * y);
 		const north = y * Math.cos(lat * rad) + z * Math.sin(lat * rad);
 		const depth = z * Math.cos(lat * rad) - y * Math.sin(lat * rad);
@@ -175,10 +233,21 @@ export function globe(
 				best = score;
 			}
 		}
-		select(nearest);
-		focus(nearest);
+		return nearest;
+	}
+	function end(e: PointerEvent) {
+		if (!drag || drag.id !== e.pointerId) return;
+		const isTap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5;
+		const city =
+			e.type === 'pointerup' ? (isTap && hovered ? hovered : locate(e, isTap)) : undefined;
+		drag = undefined;
+		canvas.classList.replace('cursor-grabbing', 'cursor-grab');
+		leave();
+		if (city) select(city);
+		focus(city ?? target);
 	}
 	if (!isPreview) {
+		canvas.addEventListener('pointerleave', leave);
 		canvas.addEventListener('pointerdown', start);
 		canvas.addEventListener('pointermove', move);
 		canvas.addEventListener('pointerup', end);
@@ -199,12 +268,14 @@ export function globe(
 	const scheme = matchMedia('(prefers-color-scheme: dark)');
 	scheme.addEventListener('change', draw);
 	return {
+		highlight,
 		focus,
 		destroy() {
 			resize.disconnect();
 			theme.disconnect();
 			scheme.removeEventListener('change', draw);
 			cancelAnimationFrame(frame);
+			canvas.removeEventListener('pointerleave', leave);
 			canvas.removeEventListener('pointerdown', start);
 			canvas.removeEventListener('pointermove', move);
 			canvas.removeEventListener('pointerup', end);

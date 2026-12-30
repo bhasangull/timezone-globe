@@ -2,7 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { globe } from './draw-globe';
-	import { cities, type City, difference, localTime, normalize } from './world-time';
+	import { cities, type City, difference, localTime, normalize, regionFor } from './world-time';
 	let { locale, autoplay = false }: { locale: 'tr' | 'en'; autoplay?: boolean } = $props();
 	const tr = $derived(locale === 'tr');
 	const name = (city: City) => (tr ? city.tr : city.name);
@@ -12,7 +12,9 @@
 	let selected = $state.raw(cities[0]);
 	let hover = $state.raw<City>();
 	let now = $state(0);
-	const active = $derived(hover ?? selected);
+	let mapHover = $state.raw<City>();
+	const active = $derived(mapHover ?? hover ?? selected);
+	const focused = $derived(hover ?? selected);
 	const query = $derived(normalize(search));
 	const filtered = $derived(
 		cities.filter(
@@ -33,9 +35,18 @@
 	);
 	let view = $state.raw<ReturnType<typeof globe>>();
 	$effect(() => {
-		view?.focus(active);
+		view?.focus(focused);
+	});
+	$effect(() => {
+		const lang = locale;
+		view?.highlight(
+			regionFor(active, times),
+			mapHover ? regionFor(selected, times) : undefined,
+			(city) => (lang === 'tr' ? city.tr : city.name),
+		);
 	});
 	function choose(city: City) {
+		mapHover = undefined;
 		selected = city;
 		hover = undefined;
 	}
@@ -49,7 +60,9 @@
 	}
 	onMount(() => {
 		now = Date.now();
-		view = globe(canvas, selected, fromGlobe, autoplay);
+		view = globe(canvas, selected, fromGlobe, autoplay, (city) => {
+			mapHover = city;
+		});
 		const clock = setInterval(() => {
 			now = Date.now();
 		}, 1000);
@@ -327,7 +340,7 @@
 			gap: 16px;
 		}
 		.world:not(.preview) .earth {
-			width: min(65vw, 240px);
+			width: min(78vw, 285px);
 		}
 		.picker {
 			width: min(100%, 360px);

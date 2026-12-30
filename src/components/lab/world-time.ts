@@ -33,6 +33,93 @@ export const cities = [
 	city('Honolulu', 'Pacific/Honolulu', 21.31, -157.86),
 	city('Buenos Aires', 'America/Argentina/Buenos_Aires', -34.6, -58.38),
 	city('Lisbon', 'Europe/Lisbon', 38.72, -9.14, 'Lizbon'),
+	city('Denver', 'America/Denver', 39.74, -104.99),
+	city('Salt Lake City', 'America/Denver', 40.76, -111.89),
+	city('Calgary', 'America/Edmonton', 51.05, -114.07),
+	city('Edmonton', 'America/Edmonton', 53.55, -113.49),
+	city('Phoenix', 'America/Phoenix', 33.45, -112.07),
+	city('Vancouver', 'America/Vancouver', 49.28, -123.12),
+	city('Seattle', 'America/Los_Angeles', 47.61, -122.33),
+	city('Las Vegas', 'America/Los_Angeles', 36.17, -115.14),
+	city('Dallas', 'America/Chicago', 32.78, -96.8),
+	city('Houston', 'America/Chicago', 29.76, -95.37),
+	city('Montreal', 'America/Toronto', 45.5, -73.57),
+	city('Miami', 'America/New_York', 25.76, -80.19),
+	city('Washington', 'America/New_York', 38.91, -77.04),
+	city('Boston', 'America/New_York', 42.36, -71.06),
+	city('Anchorage', 'America/Anchorage', 61.22, -149.9),
+	city('Juneau', 'America/Juneau', 58.3, -134.42),
+	city('Guadalajara', 'America/Mexico_City', 20.67, -103.35),
+	city('Monterrey', 'America/Monterrey', 25.69, -100.32),
+	city('Bogotá', 'America/Bogota', 4.71, -74.07),
+	city('Lima', 'America/Lima', -12.05, -77.04),
+	city('Quito', 'America/Guayaquil', -0.18, -78.47),
+	city('Santiago', 'America/Santiago', -33.45, -70.67),
+	city('Rio de Janeiro', 'America/Sao_Paulo', -22.91, -43.17),
+	city('Brasília', 'America/Sao_Paulo', -15.79, -47.88),
+	city('Montevideo', 'America/Montevideo', -34.9, -56.16),
+	city('Dublin', 'Europe/Dublin', 53.35, -6.26),
+	city('Edinburgh', 'Europe/London', 55.95, -3.19),
+	city('Manchester', 'Europe/London', 53.48, -2.24),
+	city('Porto', 'Europe/Lisbon', 41.15, -8.61),
+	city('Athens', 'Europe/Athens', 37.98, 23.73, 'Atina'),
+	city('Helsinki', 'Europe/Helsinki', 60.17, 24.94),
+	city('Bucharest', 'Europe/Bucharest', 44.43, 26.1, 'Bükreş'),
+	city('Sofia', 'Europe/Sofia', 42.7, 23.32, 'Sofya'),
+	city('Warsaw', 'Europe/Warsaw', 52.23, 21.01, 'Varşova'),
+	city('Vienna', 'Europe/Vienna', 48.21, 16.37, 'Viyana'),
+	city('Barcelona', 'Europe/Madrid', 41.39, 2.17, 'Barselona'),
+	city('Stockholm', 'Europe/Stockholm', 59.33, 18.07),
+	city('Moscow', 'Europe/Moscow', 55.75, 37.62, 'Moskova'),
+	city('Izmir', 'Europe/Istanbul', 38.42, 27.14, 'İzmir'),
+	city('Antalya', 'Europe/Istanbul', 36.88, 30.7),
+	city('Baku', 'Asia/Baku', 40.41, 49.87, 'Bakü'),
+	city('Tbilisi', 'Asia/Tbilisi', 41.72, 44.79, 'Tiflis'),
+	city('Abu Dhabi', 'Asia/Dubai', 24.45, 54.38, 'Abu Dabi'),
+	city('Muscat', 'Asia/Muscat', 23.59, 58.41, 'Maskat'),
+	city('Doha', 'Asia/Qatar', 25.29, 51.53),
+	city('Riyadh', 'Asia/Riyadh', 24.71, 46.68, 'Riyad'),
+	city('Baghdad', 'Asia/Baghdad', 33.32, 44.37, 'Bağdat'),
+	city('Tehran', 'Asia/Tehran', 35.69, 51.39, 'Tahran'),
+	city('Shiraz', 'Asia/Tehran', 29.59, 52.58, 'Şiraz'),
+	city('Karachi', 'Asia/Karachi', 24.86, 67.01, 'Karaçi'),
+	city('Lahore', 'Asia/Karachi', 31.52, 74.36, 'Lahor'),
+	city('Mumbai', 'Asia/Kolkata', 19.08, 72.88),
+	city('Bengaluru', 'Asia/Kolkata', 12.97, 77.59),
+	city('Pokhara', 'Asia/Kathmandu', 28.21, 83.99),
+	city('Dhaka', 'Asia/Dhaka', 23.81, 90.41, 'Dakka'),
+	city('Shanghai', 'Asia/Shanghai', 31.23, 121.47, 'Şanghay'),
+	city('Hong Kong', 'Asia/Hong_Kong', 22.32, 114.17),
+	city('Taipei', 'Asia/Taipei', 25.03, 121.57),
+	city('Manila', 'Asia/Manila', 14.6, 120.98),
+	city('Osaka', 'Asia/Tokyo', 34.69, 135.5),
+	city('Sapporo', 'Asia/Tokyo', 43.06, 141.35),
+	city('Busan', 'Asia/Seoul', 35.18, 129.08),
+	city('Hanoi', 'Asia/Bangkok', 21.03, 105.85),
+	city('Jakarta', 'Asia/Jakarta', -6.21, 106.85, 'Cakarta'),
+	city('Kuala Lumpur', 'Asia/Kuala_Lumpur', 3.139, 101.69),
+	city('Melbourne', 'Australia/Melbourne', -37.81, 144.96),
+	city('Canberra', 'Australia/Sydney', -35.28, 149.13),
+	city('Brisbane', 'Australia/Brisbane', -27.47, 153.03),
+	city('Perth', 'Australia/Perth', -31.95, 115.86),
+	city('Adelaide', 'Australia/Adelaide', -34.93, 138.6),
+	city('Wellington', 'Pacific/Auckland', -41.29, 174.78),
+	city('Christchurch', 'Pacific/Auckland', -43.53, 172.63),
+	city('Hilo', 'Pacific/Honolulu', 19.71, -155.09),
+	city('Johannesburg', 'Africa/Johannesburg', -26.2, 28.05),
+	city('Durban', 'Africa/Johannesburg', -29.86, 31.02),
+	city('Nairobi', 'Africa/Nairobi', -1.29, 36.82),
+	city('Addis Ababa', 'Africa/Addis_Ababa', 9.03, 38.74, 'Addis Ababa'),
+	city('Lagos', 'Africa/Lagos', 6.52, 3.38),
+	city('Accra', 'Africa/Accra', 5.6, -0.19, 'Akra'),
+	city('Dakar', 'Africa/Dakar', 14.72, -17.47),
+	city('Casablanca', 'Africa/Casablanca', 33.57, -7.59, 'Kazablanka'),
+	city('Alexandria', 'Africa/Cairo', 31.2, 29.92, 'İskenderiye'),
+	city('Reykjavík', 'Atlantic/Reykjavik', 64.15, -21.94),
+	city('Novosibirsk', 'Asia/Novosibirsk', 55.03, 82.92),
+	city('Vladivostok', 'Asia/Vladivostok', 43.12, 131.89),
+	city('Ulaanbaatar', 'Asia/Ulaanbaatar', 47.92, 106.92, 'Ulan Batur'),
+	city('Suva', 'Pacific/Fiji', -18.14, 178.44, 'Suva'),
 ];
 export function normalize(value: string) {
 	return value.toLowerCase().normalize('NFD').replaceAll(/\p{M}/gu, '').replaceAll('ı', 'i').trim();
@@ -72,4 +159,44 @@ export function difference(minutes: number) {
 }
 export function turn(angle: number) {
 	return angle - 360 * Math.round(angle / 360);
+}
+
+// A longitude ribbon is a visual guide. Membership uses the actual local date and time.
+const landmarks = [
+	['Denver', 'Calgary', 'Salt Lake City'],
+	['Ankara', 'Istanbul', 'Moscow'],
+	['Tokyo', 'Osaka', 'Seoul'],
+	['New York', 'Toronto', 'Miami'],
+	['San Francisco', 'Los Angeles', 'Seattle'],
+	['London', 'Dublin', 'Edinburgh'],
+	['Sydney', 'Melbourne', 'Canberra'],
+	['Paris', 'Berlin', 'Rome'],
+];
+export function regionFor(city: City, times: Map<City, { minutes: number }>) {
+	const time = times.get(city)!.minutes;
+	const nearby = cities.filter(
+		(other) =>
+			other !== city &&
+			times.get(other)!.minutes === time &&
+			Math.abs(turn(other.lon - city.lon)) <= 15 &&
+			Math.abs(other.lat - city.lat) <= 32,
+	);
+	const distance = (p: City) =>
+		(p.lat - city.lat) ** 2 + (turn(p.lon - city.lon) * Math.cos((city.lat * Math.PI) / 180)) ** 2;
+	const popular = landmarks.find((group) => group.includes(city.name));
+	const score = (p: City) => distance(p) - (popular?.includes(p.name) ? 2000 : 0);
+	nearby.sort((a, b) => score(a) - score(b));
+	const places = [city];
+	for (const other of nearby) {
+		if (places.every((p) => Math.abs(turn(other.lon - p.lon)) <= 15)) places.push(other);
+		if (places.length === 3) break;
+	}
+	const offsets = places.map((p) => turn(p.lon - city.lon));
+	const west = Math.min(...offsets),
+		east = Math.max(...offsets);
+	return {
+		places,
+		center: city.lon + (west + east) / 2,
+		half: Math.max(7.5, (east - west) / 2 + 1),
+	};
 }
